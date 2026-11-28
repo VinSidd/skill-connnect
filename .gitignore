@@ -1,0 +1,22 @@
+# Java / Spring Boot
+target/
+build/
+*.jar
+*.war
+.mvn/timing.properties
+
+# Frontend
+node_modules/
+dist/
+.angular/
+
+# IDEs and OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.local
