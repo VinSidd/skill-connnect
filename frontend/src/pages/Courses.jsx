@@ -1,73 +1,72 @@
-
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const courses = [
   {
     id: 1,
     title: 'Full Stack Web Development',
     category: 'Development',
-    icon: '💻',
     description: 'Learn HTML, CSS, JavaScript, React and backend development.',
-    level: 'Beginner',
     duration: '12 Weeks',
-    color: 'web-image',
+    trainer: 'Rahul Sharma',
+    fee: 4999,
+    thumbnail: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&auto=format&fit=crop&q=80',
   },
   {
     id: 2,
     title: 'Python for Data Analysis',
     category: 'Data Science',
-    icon: '📊',
     description: 'Learn Python, data manipulation, analysis and visualization.',
-    level: 'Beginner',
     duration: '8 Weeks',
-    color: 'data-image',
+    trainer: 'Priya Verma',
+    fee: 3499,
+    thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80',
   },
   {
     id: 3,
     title: 'Introduction to Machine Learning',
     category: 'Artificial Intelligence',
-    icon: '🤖',
     description: 'Understand machine learning algorithms and their applications.',
-    level: 'Intermediate',
     duration: '10 Weeks',
-    color: 'ai-image',
+    trainer: 'Amit Kumar',
+    fee: 4499,
+    thumbnail: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&auto=format&fit=crop&q=80',
   },
   {
     id: 4,
     title: 'UI/UX Design Fundamentals',
     category: 'Design',
-    icon: '🎨',
     description: 'Learn user interface design and user experience principles.',
-    level: 'Beginner',
     duration: '6 Weeks',
-    color: 'design-image',
+    trainer: 'Neha Singh',
+    fee: 2999,
+    thumbnail: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&auto=format&fit=crop&q=80',
   },
   {
     id: 5,
     title: 'Java Programming',
     category: 'Programming',
-    icon: '☕',
     description: 'Build a strong foundation in Java programming and OOP.',
-    level: 'Beginner',
     duration: '8 Weeks',
-    color: 'java-image',
+    trainer: 'Vikram Patel',
+    fee: 3499,
+    thumbnail: 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=800&auto=format&fit=crop&q=80',
   },
   {
     id: 6,
     title: 'Cloud Computing Essentials',
     category: 'Cloud Computing',
-    icon: '☁️',
     description: 'Explore cloud concepts, services and deployment basics.',
-    level: 'Beginner',
     duration: '5 Weeks',
-    color: 'cloud-image',
+    trainer: 'Anjali Mehta',
+    fee: 2499,
+    thumbnail: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
   },
-]
+];
 
 function Courses() {
-  const [search, setSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('All Categories')
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All Categories');
 
   const categories = [
     'All Categories',
@@ -77,68 +76,69 @@ function Courses() {
     'Design',
     'Programming',
     'Cloud Computing',
-  ]
+  ];
 
   const filteredCourses = courses.filter((course) => {
-    const matchesSearch = course.title
-      .toLowerCase()
-      .includes(search.toLowerCase())
+    const searchText = search.toLowerCase();
+
+    const matchesSearch =
+      course.title.toLowerCase().includes(searchText) ||
+      course.category.toLowerCase().includes(searchText) ||
+      course.trainer.toLowerCase().includes(searchText);
 
     const matchesCategory =
       selectedCategory === 'All Categories' ||
-      course.category === selectedCategory
+      course.category === selectedCategory;
 
-    return matchesSearch && matchesCategory
-  })
+    return matchesSearch && matchesCategory;
+  });
+
+  const clearFilters = () => {
+    setSearch('');
+    setSelectedCategory('All Categories');
+  };
 
   return (
     <div className="courses-page">
-      <nav className="navbar">
-        <Link to="/" className="logo">
-          <span className="logo-icon">S</span>
-          SkillConnect
-        </Link>
-
-        <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/courses" className="active-link">Courses</Link>
-          <Link to="/login">Login</Link>
-        </div>
-
-        <div className="nav-actions">
-          <Link to="/login">
-            <button className="login-btn">Login</button>
-          </Link>
-          <Link to="/signup">
-            <button className="signup-btn">Sign Up</button>
-          </Link>
-        </div>
-      </nav>
-
       <section className="courses-header">
-        <span className="hero-tag">EXPLORE & LEARN</span>
-        <h1>Discover Your Next <span>Skill</span></h1>
+        <span className="courses-tag">EXPLORE • LEARN • GROW</span>
+        <h1>
+          Discover Your Next <span>Skill</span>
+        </h1>
         <p>
-          Explore our courses, learn new skills and take the next step
-          in your learning journey.
+          Explore expert-led courses, build practical skills and take
+          the next step towards your career goals.
         </p>
       </section>
 
       <section className="course-explorer">
-        <div className="course-filters">
+        <div className="course-toolbar">
           <div className="search-box">
-            <span>🔍</span>
+            <span className="search-icon">⌕</span>
             <input
               type="text"
-              placeholder="Search courses..."
+              placeholder="Search by course, category or trainer..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              aria-label="Search courses"
             />
+            {search && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={() => setSearch('')}
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            )}
           </div>
 
           <select
+            className="category-select"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
+            aria-label="Filter by category"
           >
             {categories.map((category) => (
               <option key={category} value={category}>
@@ -149,67 +149,83 @@ function Courses() {
         </div>
 
         <div className="course-results">
-          <h2>Available Courses</h2>
-          <p>{filteredCourses.length} courses found</p>
+          <div>
+            <span className="results-eyebrow">LEARN SOMETHING NEW</span>
+            <h2>Explore Our Courses</h2>
+            <p>Find the right course to match your goals.</p>
+          </div>
+          <span className="course-count">
+            {filteredCourses.length} {filteredCourses.length === 1 ? 'course' : 'courses'} found
+          </span>
         </div>
 
-        <div className="course-grid">
-          {filteredCourses.map((course) => (
-            <div className="course-card" key={course.id}>
-              <div className={`course-image ${course.color}`}>
-                {course.icon}
-              </div>
-
-              <div className="course-info">
-                <span className="course-category">{course.category}</span>
-
-                <h3>{course.title}</h3>
-
-                <p>{course.description}</p>
-
-                <div className="course-meta">
-                  <span>📈 {course.level}</span>
-                  <span>⏱️ {course.duration}</span>
-                </div>
-
-                <Link to={`/courses/${course.id}`}>
-                  <button className="course-btn">
-                    View Details →
-                  </button>
+        {filteredCourses.length > 0 ? (
+          <div className="course-grid">
+            {filteredCourses.map((course) => (
+              <article className="catalog-course-card" key={course.id}>
+                <Link
+                  to={`/courses/${course.id}`}
+                  className="catalog-course-image-link"
+                  aria-label={`View ${course.title}`}
+                >
+                  <img
+                    className="catalog-course-image"
+                    src={course.thumbnail}
+                    alt={`${course.title} course`}
+                    loading="lazy"
+                  />
+                  <span className="catalog-course-category">
+                    {course.category}
+                  </span>
                 </Link>
-              </div>
-            </div>
-          ))}
-        </div>
 
-        {filteredCourses.length === 0 && (
+                <div className="catalog-course-content">
+                  <h3>{course.title}</h3>
+                  <p className="catalog-course-description">
+                    {course.description}
+                  </p>
+
+                  <div className="catalog-course-meta">
+                    <span><span aria-hidden="true">◷</span> {course.duration}</span>
+                    <span><span aria-hidden="true">♙</span> {course.trainer}</span>
+                  </div>
+
+                  <div className="catalog-course-bottom">
+                    <div>
+                      <span className="catalog-fee-label">Course fee</span>
+                      <strong className="catalog-course-price">
+                        ₹{course.fee.toLocaleString('en-IN')}
+                      </strong>
+                    </div>
+
+                    <Link
+                      to={`/courses/${course.id}`}
+                      className="catalog-course-button"
+                    >
+                      View Details <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
           <div className="no-courses">
-            <span>🔍</span>
+            <span className="no-courses-icon">⌕</span>
             <h3>No courses found</h3>
-            <p>Try another search or category.</p>
+            <p>Try a different keyword or choose another category.</p>
             <button
-              className="secondary-btn"
-              onClick={() => {
-                setSearch('')
-                setSelectedCategory('All Categories')
-              }}
+              type="button"
+              className="clear-filter-btn"
+              onClick={clearFilters}
             >
               Clear Filters
             </button>
           </div>
         )}
       </section>
-
-      <footer className="footer">
-        <div className="logo">
-          <span className="logo-icon">S</span>
-          SkillConnect
-        </div>
-        <p>Connecting learners with opportunities to grow.</p>
-        <p>© 2026 SkillConnect</p>
-      </footer>
     </div>
-  )
+  );
 }
 
-export default Courses
+export default Courses;

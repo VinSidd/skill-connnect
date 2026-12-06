@@ -1,33 +1,15 @@
 
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router-dom';
 
 function Home() {
   return (
     <>
-      <nav className="navbar">
-        <Link to="/" className="logo">
-          <span className="logo-icon">S</span>
-          SkillConnect
-        </Link>
-
-        <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/courses">Courses</Link>    
-        </div>
-
-        <div className="nav-actions">
-          <Link to="/login">
-            <button className="login-btn">Login</button>
-          </Link>
-          <Link to="/signup">
-            <button className="signup-btn">Sign Up</button>
-          </Link>
-        </div>
-      </nav>
-
+      {/* HERO SECTION */}
       <section className="hero" id="home">
         <div className="hero-content">
-          <span className="hero-tag">LEARN • GROW • SUCCEED</span>
+          <span className="hero-badge">
+            LEARN • GROW • SUCCEED
+          </span>
 
           <h1>
             Unlock Your Potential
@@ -41,25 +23,28 @@ function Home() {
           </p>
 
           <div className="hero-buttons">
-            <Link to="/courses">
-              <button className="primary-btn">Explore Courses →</button>
+            <Link to="/courses" className="primary-btn">
+              Explore Courses →
             </Link>
-            <Link to="/signup">
-              <button className="secondary-btn">Join Us</button>
+
+            <Link to="/signup" className="secondary-btn">
+              Join Us
             </Link>
           </div>
 
-          <div className="hero-stats">
-            <div>
-              <h3>50+</h3>
+          <div className="stats">
+            <div className="stat-item">
+              <h2>50+</h2>
               <p>Courses</p>
             </div>
-            <div>
-              <h3>10+</h3>
+
+            <div className="stat-item">
+              <h2>10+</h2>
               <p>Categories</p>
             </div>
-            <div>
-              <h3>Learn</h3>
+
+            <div className="stat-item">
+              <h2>Learn</h2>
               <p>At Your Pace</p>
             </div>
           </div>
@@ -67,28 +52,29 @@ function Home() {
 
         <div className="hero-visual">
           <div className="hero-card">
-            <div className="learning-icon">🎓</div>
+            <div className="hero-card-icon">🎓</div>
+
             <h3>Start Learning Today</h3>
             <p>Your next skill is just one course away.</p>
 
             <div className="progress-item">
-              <span>Web Development</span>
+              <p>Web Development</p>
               <div className="progress-bar">
-                <div className="progress-fill"></div>
+                <div className="progress-fill blue"></div>
               </div>
             </div>
 
             <div className="progress-item">
-              <span>Programming</span>
+              <p>Programming</p>
               <div className="progress-bar">
-                <div className="progress-fill second"></div>
+                <div className="progress-fill purple"></div>
               </div>
             </div>
 
-            <div className="learning-bottom">
+            <div className="hero-card-bottom">
               <span>📚</span>
               <div>
-                <strong>Keep growing</strong>
+                <h4>Keep growing</h4>
                 <p>One step at a time</p>
               </div>
             </div>
@@ -96,14 +82,17 @@ function Home() {
         </div>
       </section>
 
-      <section className="categories">
+      {/* CATEGORIES SECTION */}
+      <section className="section categories-section">
         <div className="section-heading">
           <span>EXPLORE</span>
           <h2>Browse Categories</h2>
-          <p>Find the right learning path for your interests.</p>
+          <p>
+            Find the right learning path for your interests.
+          </p>
         </div>
 
-        <div className="category-grid">
+        <div className="categories">
           {[
             ['💻', 'Web Development', 'Build modern websites'],
             ['📊', 'Data Science', 'Learn data and analytics'],
@@ -111,7 +100,7 @@ function Home() {
             ['🎨', 'Design', 'Create beautiful experiences'],
           ].map(([icon, title, description]) => (
             <div className="category-card" key={title}>
-              <span>{icon}</span>
+              <div className="category-icon">{icon}</div>
               <h3>{title}</h3>
               <p>{description}</p>
             </div>
@@ -119,50 +108,54 @@ function Home() {
         </div>
       </section>
 
-      <section className="courses">
+      {/* POPULAR COURSES SECTION */}
+      <section className="section courses-section">
         <div className="section-heading">
           <span>POPULAR COURSES</span>
           <h2>Start Your Learning Journey</h2>
-          <p>Explore courses designed to help you build practical skills.</p>
+          <p>
+            Explore courses designed to help you build practical skills.
+          </p>
         </div>
 
-        <div className="course-grid">
+        <div className="featured-courses">
           {[
             ['💻', 'web-image', 'Development', 'Full Stack Web Development'],
             ['📊', 'data-image', 'Data Science', 'Python for Data Analysis'],
             ['🤖', 'ai-image', 'Artificial Intelligence', 'Introduction to Machine Learning'],
           ].map(([icon, imageClass, category, title], index) => (
             <div className="course-card" key={title}>
-              <div className={`course-image ${imageClass}`}>{icon}</div>
-              <div className="course-info">
+              <div className={`course-image ${imageClass}`}>
+                {icon}
+              </div>
+
+              <div className="course-card-content">
                 <span className="course-category">{category}</span>
                 <h3>{title}</h3>
-                <p>Learn essential skills with our structured learning resources.</p>
-                <Link to={`/courses/${index + 1}`}>
-                  <button className="course-btn">View Course →</button>
+
+                <p>
+                  Learn essential skills with our structured learning resources.
+                </p>
+
+                <Link
+                  to={`/courses/${index + 1}`}
+                  className="course-btn"
+                >
+                  View Course →
                 </Link>
               </div>
             </div>
           ))}
         </div>
 
-        <div style={{ textAlign: 'center', marginTop: '35px' }}>
+        <div className="view-all">
           <Link to="/courses">
-            <button className="primary-btn">View All Courses →</button>
+            View All Courses →
           </Link>
         </div>
       </section>
-
-      <footer className="footer">
-        <div className="logo">
-          <span className="logo-icon">S</span>
-          SkillConnect
-        </div>
-        <p>Connecting learners with opportunities to grow.</p>
-        <p>© 2026 SkillConnect</p>
-      </footer>
     </>
-  )
+  );
 }
 
-export default Home
+export default Home;

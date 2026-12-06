@@ -1,87 +1,121 @@
 
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 function Login() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const navigate = useNavigate();
 
-  const handleLogin = (e) => {
-    e.preventDefault()
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
 
-    if (!email || !password) {
-      alert('Please fill in all fields')
-      return
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!formData.email || !formData.password) {
+      setError("Please enter both email and password.");
+      return;
     }
 
-    alert('Login functionality will be connected to the backend soon!')
-  }
+    setError("");
+
+    // Temporary frontend login
+    const user = {
+      name: formData.email.split("@")[0],
+      email: formData.email,
+      profileImage: "",
+    };
+
+    localStorage.setItem("isLoggedIn", "true");
+    localStorage.setItem("user", JSON.stringify(user));
+
+    navigate("/dashboard");
+    window.location.reload();
+  };
 
   return (
-    <div className="auth-page">
+    <div className="login-page">
+      <div className="login-card">
 
-      <nav className="navbar">
-        <Link to="/" className="logo">
-          SkillConnect
-        </Link>
-
-        <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/courses">Courses</Link>
-        </div>
-      </nav>
-
-      <div className="auth-container">
-
-        <div className="auth-card">
-
-          <div className="auth-icon">🎓</div>
-
+        <div className="login-header">
+          <div className="login-logo">S</div>
           <h1>Welcome Back!</h1>
+          <p>Sign in to continue your learning journey</p>
+        </div>
 
-          <p>Login to continue learning with SkillConnect</p>
+        <form onSubmit={handleSubmit} className="login-form">
 
-          <form onSubmit={handleLogin}>
-
-            <label>Email Address</label>
-
+          <div className="form-group">
+            <label htmlFor="email">Email Address</label>
             <input
               type="email"
+              id="email"
+              name="email"
               placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={formData.email}
+              onChange={handleChange}
+              required
             />
+          </div>
 
-            <label>Password</label>
-
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
             <input
               type="password"
+              id="password"
+              name="password"
               placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              value={formData.password}
+              onChange={handleChange}
+              required
             />
+          </div>
 
-            <button type="submit" className="auth-button">
-              Login
-            </button>
+          {error && <p className="login-error">{error}</p>}
 
-          </form>
+          <div className="login-options">
+            <label className="remember-me">
+              <input type="checkbox" />
+              Remember me
+            </label>
 
-          <p className="auth-footer">
-            Don't have an account?{' '}
-            <Link to="/signup">Sign Up</Link>
-          </p>
+            <Link to="/login" className="forgot-password">
+              Forgot Password?
+            </Link>
+          </div>
 
-          <Link to="/" className="back-link">
-            ← Back to Home
-          </Link>
+          <button type="submit" className="login-submit">
+            Login
+          </button>
 
+        </form>
+
+        <div className="login-divider">
+          <span>New to SkillConnect?</span>
         </div>
 
-      </div>
+        <p className="signup-text">
+          Don't have an account?{" "}
+          <Link to="/signup">Create Account</Link>
+        </p>
 
+        <Link to="/" className="back-home">
+          ← Back to Home
+        </Link>
+
+      </div>
     </div>
-  )
+  );
 }
 
-export default Login
+export default Login;
