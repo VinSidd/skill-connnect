@@ -481,6 +481,7 @@ Possible improvements include implementing JWT authentication, role authorizatio
 # Appendix A: Running the Project
 
 ```bash
+
 # Database
 mysql -u root -p < database/schema.sql
 mysql -u root -p < database/sample-data.sql
