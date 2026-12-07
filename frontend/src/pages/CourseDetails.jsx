@@ -1,105 +1,146 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { getStoredUser, isAuthenticated } from '../services/authService';
+import { getCourseById } from '../services/courseService';
+import { checkEnrollment, enrollInCourse } from '../services/enrollmentService';
 
-import { useParams, Link } from 'react-router-dom';
+const CATEGORY_THUMBNAILS = {
+  Development:
+    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1000&auto=format&fit=crop&q=80',
+  'Web Development':
+    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1000&auto=format&fit=crop&q=80',
+  'Data Science':
+    'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop&q=80',
+  'Artificial Intelligence':
+    'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1000&auto=format&fit=crop&q=80',
+  Design:
+    'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1000&auto=format&fit=crop&q=80',
+  Programming:
+    'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=1000&auto=format&fit=crop&q=80',
+  'Cloud Computing':
+    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1000&auto=format&fit=crop&q=80',
+};
 
-const courses = [
-  {
-    id: 1,
-    title: 'Full Stack Web Development',
-    category: 'Development',
-    description:
-      'Learn HTML, CSS, JavaScript, React and backend development. Build modern, responsive web applications and understand how frontend and backend technologies work together.',
-    duration: '12 Weeks',
-    trainer: 'Rahul Sharma',
-    fee: 4999,
-    thumbnail:
-      'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1000&auto=format&fit=crop&q=80',
-    level: 'Beginner',
-  },
-  {
-    id: 2,
-    title: 'Python for Data Analysis',
-    category: 'Data Science',
-    description:
-      'Learn Python, data manipulation, analysis and visualization. Explore how to work with datasets and understand useful data analysis techniques.',
-    duration: '8 Weeks',
-    trainer: 'Priya Verma',
-    fee: 3499,
-    thumbnail:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1000&auto=format&fit=crop&q=80',
-    level: 'Beginner',
-  },
-  {
-    id: 3,
-    title: 'Introduction to Machine Learning',
-    category: 'Artificial Intelligence',
-    description:
-      'Understand machine learning algorithms and their applications. Explore fundamental concepts and how machine learning models are used to solve problems.',
-    duration: '10 Weeks',
-    trainer: 'Amit Kumar',
-    fee: 4499,
-    thumbnail:
-      'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1000&auto=format&fit=crop&q=80',
-    level: 'Intermediate',
-  },
-  {
-    id: 4,
-    title: 'UI/UX Design Fundamentals',
-    category: 'Design',
-    description:
-      'Learn user interface design and user experience principles. Understand how to create user-friendly digital experiences through design fundamentals.',
-    duration: '6 Weeks',
-    trainer: 'Neha Singh',
-    fee: 2999,
-    thumbnail:
-      'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1000&auto=format&fit=crop&q=80',
-    level: 'Beginner',
-  },
-  {
-    id: 5,
-    title: 'Java Programming',
-    category: 'Programming',
-    description:
-      'Build a strong foundation in Java programming and OOP. Learn programming fundamentals and object-oriented programming concepts.',
-    duration: '8 Weeks',
-    trainer: 'Vikram Patel',
-    fee: 3499,
-    thumbnail:
-      'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=1000&auto=format&fit=crop&q=80',
-    level: 'Beginner',
-  },
-  {
-    id: 6,
-    title: 'Cloud Computing Essentials',
-    category: 'Cloud Computing',
-    description:
-      'Explore cloud concepts, services and deployment basics. Understand cloud infrastructure and the fundamentals of cloud computing.',
-    duration: '5 Weeks',
-    trainer: 'Anjali Mehta',
-    fee: 2499,
-    thumbnail:
-      'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1000&auto=format&fit=crop&q=80',
-    level: 'Beginner',
-  },
-];
+const FALLBACK_THUMBNAIL =
+  'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1000&auto=format&fit=crop&q=80';
+
+function getCourseThumbnail(course) {
+  return (
+    course.thumbnail ||
+    CATEGORY_THUMBNAILS[course.category] ||
+    FALLBACK_THUMBNAIL
+  );
+}
 
 function CourseDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const course = courses.find(
-    (item) => item.id === Number(id)
-  );
+  const loggedIn = isAuthenticated();
+  const user = getStoredUser();
+
+  const [course, setCourse] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [isEnrolled, setIsEnrolled] = useState(false);
+  const [enrolling, setEnrolling] = useState(false);
+  const [enrollMessage, setEnrollMessage] = useState('');
+  const [enrollError, setEnrollError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCourseAndStatus = async () => {
+      setLoading(true);
+      setError('');
+      setEnrollMessage('');
+      setEnrollError('');
+
+      try {
+        const courseData = await getCourseById(id);
+        if (!active) return;
+        setCourse(courseData);
+
+        if (loggedIn && user?.id) {
+          try {
+            const status = await checkEnrollment(user.id, Number(id));
+            if (active) {
+              setIsEnrolled(Boolean(status?.enrolled ?? status));
+            }
+          } catch {
+            // Keep page usable even if enrollment-service is temporarily down
+          }
+        }
+      } catch (err) {
+        if (active) {
+          setCourse(null);
+          setError(err.message || 'The course you are looking for is unavailable.');
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadCourseAndStatus();
+
+    return () => {
+      active = false;
+    };
+  }, [id, loggedIn, user?.id]);
+
+  const handleEnroll = async () => {
+    if (!loggedIn || !user?.id) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+
+    setEnrolling(true);
+    setEnrollError('');
+    setEnrollMessage('');
+
+    try {
+      await enrollInCourse(user.id, Number(id));
+      setIsEnrolled(true);
+      setEnrollMessage('Successfully enrolled! View this course in your dashboard.');
+    } catch (err) {
+      const msg = err.message || 'Could not complete enrollment.';
+      if (msg.toLowerCase().includes('already enrolled')) {
+        setIsEnrolled(true);
+      }
+      setEnrollError(msg);
+    } finally {
+      setEnrolling(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="course-not-found">
+        <h2>Loading course...</h2>
+        <p>Fetching course details from SkillConnect.</p>
+      </div>
+    );
+  }
 
   if (!course) {
     return (
       <div className="course-not-found">
         <h2>Course not found</h2>
-        <p>The course you are looking for is unavailable.</p>
+        <p>{error || 'The course you are looking for is unavailable.'}</p>
         <Link to="/courses" className="back-link">
           ← Back to Courses
         </Link>
       </div>
     );
   }
+
+  const thumbnail = getCourseThumbnail(course);
+  const level = course.level || 'All Levels';
+  const trainerName = course.trainer || 'SkillConnect Trainer';
 
   return (
     <div className="course-details-page">
@@ -121,8 +162,8 @@ function CourseDetails() {
 
           <div className="detail-quick-info">
             <span>◷ {course.duration}</span>
-            <span>♙ {course.trainer}</span>
-            <span>● {course.level}</span>
+            <span>♙ {trainerName}</span>
+            <span>● {level}</span>
           </div>
         </div>
       </section>
@@ -134,7 +175,7 @@ function CourseDetails() {
 
           <div className="detail-image-wrapper">
             <img
-              src={course.thumbnail}
+              src={thumbnail}
               alt={course.title}
               className="detail-course-image"
             />
@@ -176,11 +217,11 @@ function CourseDetails() {
 
             <div className="trainer-card">
               <div className="trainer-avatar">
-                {course.trainer.charAt(0)}
+                {trainerName.charAt(0).toUpperCase()}
               </div>
 
               <div>
-                <h3>{course.trainer}</h3>
+                <h3>{trainerName}</h3>
                 <p>Course Trainer</p>
               </div>
             </div>
@@ -192,7 +233,7 @@ function CourseDetails() {
         <aside className="enrollment-card">
 
           <img
-            src={course.thumbnail}
+            src={thumbnail}
             alt=""
             className="enrollment-thumbnail"
           />
@@ -204,7 +245,7 @@ function CourseDetails() {
             </span>
 
             <h2 className="detail-price">
-              ₹{course.fee.toLocaleString('en-IN')}
+              ₹{Number(course.fee || 0).toLocaleString('en-IN')}
             </h2>
 
             <p className="enrollment-subtitle">
@@ -227,21 +268,57 @@ function CourseDetails() {
 
             <div className="enrollment-info-row">
               <span>Level</span>
-              <strong>{course.level}</strong>
+              <strong>{level}</strong>
             </div>
 
             <div className="enrollment-info-row">
               <span>Trainer</span>
-              <strong>{course.trainer}</strong>
+              <strong>{trainerName}</strong>
             </div>
 
-            <Link to="/login" className="detail-enroll-button">
-              Enroll Now →
-            </Link>
+            {!loggedIn ? (
+              <>
+                <Link
+                  to="/login"
+                  state={{ from: location }}
+                  className="detail-enroll-button"
+                >
+                  Login to Enroll →
+                </Link>
+                <p className="enrollment-note">
+                  Log in to continue with your enrollment.
+                </p>
+              </>
+            ) : isEnrolled ? (
+              <>
+                <Link to="/dashboard" className="detail-enroll-button">
+                  Go to Dashboard →
+                </Link>
+                <p className="enrollment-note">
+                  {enrollMessage || 'You are already enrolled in this course.'}
+                </p>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={handleEnroll}
+                  disabled={enrolling}
+                  className="detail-enroll-button"
+                >
+                  {enrolling ? 'Enrolling...' : 'Enroll Now →'}
+                </button>
+                <p className="enrollment-note">
+                  Instant access will appear in your student dashboard.
+                </p>
+              </>
+            )}
 
-            <p className="enrollment-note">
-              Log in to continue with your enrollment.
-            </p>
+            {enrollError && (
+              <p className="login-error" style={{ marginTop: '0.75rem' }}>
+                {enrollError}
+              </p>
+            )}
 
           </div>
         </aside>

@@ -1,8 +1,10 @@
-
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { register } from "../services/authService";
 
 function Signup() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -11,6 +13,7 @@ function Signup() {
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -19,8 +22,13 @@ function Signup() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!formData.name.trim() || !formData.email.trim()) {
+      setError("Please fill in your full name and email.");
+      return;
+    }
 
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match.");
@@ -28,7 +36,22 @@ function Signup() {
     }
 
     setError("");
-    alert("Signup form submitted. Backend registration is not connected yet.");
+    setLoading(true);
+
+    try {
+      await register({
+        fullName: formData.name.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+
+      navigate("/dashboard", { replace: true });
+      window.location.reload();
+    } catch (err) {
+      setError(err.message || "Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -42,8 +65,9 @@ function Signup() {
 
         <form onSubmit={handleSubmit} className="login-form">
           <div className="form-group">
-            <label>Full Name</label>
+            <label htmlFor="name">Full Name</label>
             <input
+              id="name"
               name="name"
               placeholder="Enter your full name"
               value={formData.name}
@@ -53,8 +77,9 @@ function Signup() {
           </div>
 
           <div className="form-group">
-            <label>Email Address</label>
+            <label htmlFor="email">Email Address</label>
             <input
+              id="email"
               type="email"
               name="email"
               placeholder="Enter your email"
@@ -65,8 +90,9 @@ function Signup() {
           </div>
 
           <div className="form-group">
-            <label>Password</label>
+            <label htmlFor="password">Password</label>
             <input
+              id="password"
               type="password"
               name="password"
               placeholder="Create a password"
@@ -78,8 +104,9 @@ function Signup() {
           </div>
 
           <div className="form-group">
-            <label>Confirm Password</label>
+            <label htmlFor="confirmPassword">Confirm Password</label>
             <input
+              id="confirmPassword"
               type="password"
               name="confirmPassword"
               placeholder="Confirm your password"
@@ -92,8 +119,8 @@ function Signup() {
 
           {error && <p className="login-error">{error}</p>}
 
-          <button type="submit" className="login-submit">
-            Create Account
+          <button type="submit" className="login-submit" disabled={loading}>
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 

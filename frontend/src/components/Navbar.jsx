@@ -1,17 +1,20 @@
-
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import {
+  getStoredUser,
+  isAuthenticated,
+  logout,
+} from "../services/authService";
 
 function Navbar() {
   const [showProfile, setShowProfile] = useState(false);
   const navigate = useNavigate();
 
-  const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const isLoggedIn = isAuthenticated();
+  const user = getStoredUser() || {};
 
   const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("user");
+    logout();
     setShowProfile(false);
     navigate("/login");
   };
@@ -36,7 +39,7 @@ function Navbar() {
 
         {/* Right Side */}
         {isLoggedIn ? (
-  <div className="nav-auth profile-container">
+          <div className="nav-auth profile-container">
 
             <button
               className="profile-button"
@@ -51,8 +54,8 @@ function Navbar() {
                 className="profile-image"
               />
 
-              <span>{user.name || "Student"}</span>
-              <span>⌄</span>
+              <span>{user.fullName || user.name || "Student"}</span>
+              <span>▾</span>
             </button>
 
             {showProfile && (

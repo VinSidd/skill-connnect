@@ -1,9 +1,11 @@
-
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { login } from "../services/authService";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from?.pathname || "/dashboard";
 
   const [formData, setFormData] = useState({
     email: "",
@@ -11,6 +13,7 @@ function Login() {
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -19,7 +22,7 @@ function Login() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formData.email || !formData.password) {
@@ -28,19 +31,21 @@ function Login() {
     }
 
     setError("");
+    setLoading(true);
 
-    // Temporary frontend login
-    const user = {
-      name: formData.email.split("@")[0],
-      email: formData.email,
-      profileImage: "",
-    };
+    try {
+      await login({
+        email: formData.email.trim(),
+        password: formData.password,
+      });
 
-    localStorage.setItem("isLoggedIn", "true");
-    localStorage.setItem("user", JSON.stringify(user));
-
-    navigate("/dashboard");
-    window.location.reload();
+      navigate(redirectTo, { replace: true });
+      window.location.reload();
+    } catch (err) {
+      setError(err.message || "Invalid email or password.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -94,8 +99,8 @@ function Login() {
             </Link>
           </div>
 
-          <button type="submit" className="login-submit">
-            Login
+          <button type="submit" className="login-submit" disabled={loading}>
+            {loading ? "Logging in..." : "Login"}
           </button>
 
         </form>

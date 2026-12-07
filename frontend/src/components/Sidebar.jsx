@@ -1,12 +1,11 @@
-
 import { NavLink, useNavigate } from "react-router-dom";
+import { logout } from "../services/authService";
 
 function Sidebar() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("user");
+    logout();
     navigate("/login");
   };
 
@@ -28,7 +27,7 @@ function Sidebar() {
       <nav className="sidebar-navigation">
 
         <NavLink to="/dashboard" className="sidebar-item">
-          <span className="sidebar-icon">▦</span>
+          <span className="sidebar-icon">▪</span>
           <span>Dashboard</span>
         </NavLink>
 
@@ -60,7 +59,7 @@ function Sidebar() {
           className="sidebar-item sidebar-logout"
           onClick={handleLogout}
         >
-          <span className="sidebar-icon">↪</span>
+          <span className="sidebar-icon">↩</span>
           <span>Logout</span>
         </button>
 

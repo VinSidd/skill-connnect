@@ -1,90 +1,75 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getAllCourses } from '../services/courseService';
 
-const courses = [
-  {
-    id: 1,
-    title: 'Full Stack Web Development',
-    category: 'Development',
-    description: 'Learn HTML, CSS, JavaScript, React and backend development.',
-    duration: '12 Weeks',
-    trainer: 'Rahul Sharma',
-    fee: 4999,
-    thumbnail: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 2,
-    title: 'Python for Data Analysis',
-    category: 'Data Science',
-    description: 'Learn Python, data manipulation, analysis and visualization.',
-    duration: '8 Weeks',
-    trainer: 'Priya Verma',
-    fee: 3499,
-    thumbnail: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 3,
-    title: 'Introduction to Machine Learning',
-    category: 'Artificial Intelligence',
-    description: 'Understand machine learning algorithms and their applications.',
-    duration: '10 Weeks',
-    trainer: 'Amit Kumar',
-    fee: 4499,
-    thumbnail: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 4,
-    title: 'UI/UX Design Fundamentals',
-    category: 'Design',
-    description: 'Learn user interface design and user experience principles.',
-    duration: '6 Weeks',
-    trainer: 'Neha Singh',
-    fee: 2999,
-    thumbnail: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 5,
-    title: 'Java Programming',
-    category: 'Programming',
-    description: 'Build a strong foundation in Java programming and OOP.',
-    duration: '8 Weeks',
-    trainer: 'Vikram Patel',
-    fee: 3499,
-    thumbnail: 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 6,
-    title: 'Cloud Computing Essentials',
-    category: 'Cloud Computing',
-    description: 'Explore cloud concepts, services and deployment basics.',
-    duration: '5 Weeks',
-    trainer: 'Anjali Mehta',
-    fee: 2499,
-    thumbnail: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
-  },
-];
+const CATEGORY_THUMBNAILS = {
+  Development:
+    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&auto=format&fit=crop&q=80',
+  'Web Development':
+    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&auto=format&fit=crop&q=80',
+  'Data Science':
+    'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80',
+  'Artificial Intelligence':
+    'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&auto=format&fit=crop&q=80',
+  Design:
+    'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&auto=format&fit=crop&q=80',
+  Programming:
+    'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=800&auto=format&fit=crop&q=80',
+  'Cloud Computing':
+    'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&auto=format&fit=crop&q=80',
+};
+
+const FALLBACK_THUMBNAIL =
+  'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&auto=format&fit=crop&q=80';
+
+function getCourseThumbnail(course) {
+  return (
+    course.thumbnail ||
+    CATEGORY_THUMBNAILS[course.category] ||
+    FALLBACK_THUMBNAIL
+  );
+}
 
 function Courses() {
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
 
+  const fetchCourses = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getAllCourses();
+      setCourses(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setError(
+        err.message ||
+          'Failed to load courses. Make sure course-service is running on port 8081.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
   const categories = [
     'All Categories',
-    'Development',
-    'Data Science',
-    'Artificial Intelligence',
-    'Design',
-    'Programming',
-    'Cloud Computing',
+    ...new Set(courses.map((course) => course.category).filter(Boolean)),
   ];
 
   const filteredCourses = courses.filter((course) => {
-    const searchText = search.toLowerCase();
+    const searchText = search.trim().toLowerCase();
 
     const matchesSearch =
-      course.title.toLowerCase().includes(searchText) ||
-      course.category.toLowerCase().includes(searchText) ||
-      course.trainer.toLowerCase().includes(searchText);
+      !searchText ||
+      (course.title || '').toLowerCase().includes(searchText) ||
+      (course.category || '').toLowerCase().includes(searchText) ||
+      (course.trainer || '').toLowerCase().includes(searchText);
 
     const matchesCategory =
       selectedCategory === 'All Categories' ||
@@ -155,11 +140,32 @@ function Courses() {
             <p>Find the right course to match your goals.</p>
           </div>
           <span className="course-count">
-            {filteredCourses.length} {filteredCourses.length === 1 ? 'course' : 'courses'} found
+            {loading
+              ? 'Loading courses...'
+              : `${filteredCourses.length} ${
+                  filteredCourses.length === 1 ? 'course' : 'courses'
+                } found`}
           </span>
         </div>
 
-        {filteredCourses.length > 0 ? (
+        {loading ? (
+          <div className="no-courses">
+            <h3>Loading courses...</h3>
+            <p>Fetching the latest catalog from SkillConnect.</p>
+          </div>
+        ) : error ? (
+          <div className="no-courses">
+            <h3>Unable to load courses</h3>
+            <p>{error}</p>
+            <button
+              type="button"
+              className="clear-filter-btn"
+              onClick={fetchCourses}
+            >
+              Try Again
+            </button>
+          </div>
+        ) : filteredCourses.length > 0 ? (
           <div className="course-grid">
             {filteredCourses.map((course) => (
               <article className="catalog-course-card" key={course.id}>
@@ -170,7 +176,7 @@ function Courses() {
                 >
                   <img
                     className="catalog-course-image"
-                    src={course.thumbnail}
+                    src={getCourseThumbnail(course)}
                     alt={`${course.title} course`}
                     loading="lazy"
                   />
@@ -194,7 +200,7 @@ function Courses() {
                     <div>
                       <span className="catalog-fee-label">Course fee</span>
                       <strong className="catalog-course-price">
-                        ₹{course.fee.toLocaleString('en-IN')}
+                        ₹{Number(course.fee || 0).toLocaleString('en-IN')}
                       </strong>
                     </div>
 

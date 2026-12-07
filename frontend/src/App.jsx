@@ -1,4 +1,3 @@
-
 import './App.css';
 
 import {
@@ -11,6 +10,8 @@ import {
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Sidebar from "./components/Sidebar";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { getStoredUser } from "./services/authService";
 
 import Home from './pages/Home';
 import Courses from './pages/Courses';
@@ -33,21 +34,41 @@ function StudentLayout() {
   );
 }
 
-// Temporary content until you create these pages
-function Enrollments() {
-  return (
-    <div className="dashboard-container">
-      <h1>My Enrollments</h1>
-      <p>View and manage your enrolled courses here.</p>
-    </div>
-  );
-}
-
 function Profile() {
+  const user = getStoredUser();
+
   return (
     <div className="dashboard-container">
-      <h1>My Profile</h1>
-      <p>Manage your student profile here.</p>
+      <div className="dashboard-header">
+        <div>
+          <span className="dashboard-label">ACCOUNT</span>
+          <h1>My Profile</h1>
+          <p>Your SkillConnect student account details.</p>
+        </div>
+      </div>
+
+      <div className="dashboard-stats">
+        <div className="dashboard-stat-card">
+          <div>
+            <p>Full Name</p>
+            <h3>{user?.fullName || user?.name || "Student"}</h3>
+          </div>
+        </div>
+
+        <div className="dashboard-stat-card">
+          <div>
+            <p>Email Address</p>
+            <h3>{user?.email || "Not available"}</h3>
+          </div>
+        </div>
+
+        <div className="dashboard-stat-card">
+          <div>
+            <p>Role</p>
+            <h3>{user?.role || "STUDENT"}</h3>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -71,10 +92,16 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
 
-            {/* All student pages share one sidebar */}
-            <Route element={<StudentLayout />}>
+            {/* Protected student portal routes */}
+            <Route
+              element={
+                <ProtectedRoute>
+                  <StudentLayout />
+                </ProtectedRoute>
+              }
+            >
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/enrollments" element={<Enrollments />} />
+              <Route path="/enrollments" element={<Dashboard />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/student/categories" element={<Courses />} />
             </Route>
